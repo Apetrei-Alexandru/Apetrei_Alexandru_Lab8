@@ -24,19 +24,32 @@ namespace Apetrei_Alexandru_Lab8.Controllers
         [HttpPost]
         public async Task<IActionResult> Recommend(float userId, float movieId)
         {
-            var client = new
-           MovieRecommender.MovieRecommenderClient(channel);
+            var client = new MovieRecommender.MovieRecommenderClient(channel);
             var request = new RecommendationRequest
             {
                 UserId = userId,
                 MovieId = movieId
             };
             var reply = client.Recommend(request);
+
             ViewBag.UserId = userId;
             ViewBag.MovieId = movieId;
             ViewBag.Score = reply.Score;
             ViewBag.Recommended = reply.Recommended;
+
+            // Calculam mesajul explicativ în functie de scor
+            string message;
+            if (reply.Score >= 4.0)
+                message = "Highly recommended";
+            else if (reply.Score >= 3.0)
+                message = "Neutral";
+            else
+                message = "Not recommended";
+
+            ViewBag.Message = message;
+
             return View();
         }
+
     }
 }
